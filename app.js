@@ -16,7 +16,7 @@ app.get("/users", async (req, res) => {
   const searchClientValue = req.query.q?.toLowerCase();
   if(searchClientValue) {
     const validContent = users.filter(user => {
-      return user.name.toLowerCase().includes(searchClientValue) || user.email.toLowerCase().includes(searchClientValue);
+      return user?.name?.toLowerCase().includes(searchClientValue) || user?.email?.toLowerCase().includes(searchClientValue);
     });
     res.status(200).json(validContent);
   } else {
@@ -58,7 +58,7 @@ app.post("/users", async (req, res) => {
   }
 })
 
-// PUT /users/:id
+// PUT /users/:id (Thay đổi toàn bộ !== patch)
 app.put("/users/:id", async (req, res) => {
   const users = await readUsersFile();
   const userId = +req.params.id;
@@ -68,7 +68,7 @@ app.put("/users/:id", async (req, res) => {
     newUsers = users.map(user => {
       if(user.id === userId) {
         return {
-          ...user,
+          id: userId,
           ...req.body
         }
       };
@@ -76,7 +76,7 @@ app.put("/users/:id", async (req, res) => {
     });
     await fs.writeFile("./data/users.json", JSON.stringify(newUsers, null, 2));
     res.status(200).json({
-      ...userValid,
+      id: userId,
       ...req.body
     });
   } else {
