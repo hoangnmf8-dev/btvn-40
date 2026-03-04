@@ -68,16 +68,16 @@ app.put("/users/:id", async (req, res) => {
     newUsers = users.map(user => {
       if(user.id === userId) {
         return {
-          id: userId,
-          ...req.body
+          ...req.body,
+          id: userId // Tránh việc client cố tình gửi id thì sẽ ghi đè lại được
         }
       };
       return user;
     });
     await fs.writeFile("./data/users.json", JSON.stringify(newUsers, null, 2));
     res.status(200).json({
-      id: userId,
-      ...req.body
+      ...req.body,
+      id: userId
     });
   } else {
     res.status(404).json({
